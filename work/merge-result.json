@@ -1,0 +1,44 @@
+{
+  "tests": {
+    "pass": 54,
+    "total": 54,
+    "fails": []
+  },
+  "counts": {
+    "objects": 286,
+    "alive": 153,
+    "characters": 7,
+    "dolls": 33,
+    "keywords": 41
+  },
+  "warnings": [
+    {
+      "name": "Магос Каль-7",
+      "warnings": []
+    },
+    {
+      "name": "Капитан Хьялмар",
+      "warnings": []
+    },
+    {
+      "name": "Терминатор Бьорн",
+      "warnings": []
+    },
+    {
+      "name": "Шас'о Кай'с",
+      "warnings": []
+    },
+    {
+      "name": "QA 01 · Оружие, моды, броня, кибер-рука",
+      "warnings": []
+    },
+    {
+      "name": "QA 02 · Костюм, 2H, серво, подавление",
+      "warnings": []
+    },
+    {
+      "name": "QA 03 · Кубики, пользовательские поля, свой вид",
+      "warnings": []
+    }
+  ]
+}

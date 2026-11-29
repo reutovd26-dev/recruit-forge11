@@ -1,0 +1,299 @@
+401:const Core = (() => {
+405:const SHEET_SECTIONS = [['stats','Характеристики'],['armor','Броня по зонам'],['weapons','Оружие'],['abilities','Способности'],['keywords','Ключевые слова'],['factionKeywords','Ключевые слова фракции'],['loadout','Стартовое снаряжение'],['equipment','Прочее снаряжение'],['upgrades','Улучшения'],['wargearOptions','Варианты снаряжения']];
+406:const WEAPON_COLUMNS = [['name','Оружие / режим'],['range','Дальность'],['type','Тип'],['A','A'],['skill','Hit'],['S','S'],['AP','AP'],['D','D'],['keywords','Способности']];
+407:const DEFAULT_WCOLS = ['name','range','type','A','skill','S','AP','D','keywords'];
+412:const HIT_ZONES = [['head','Голова'],['torso','Торс'],['arms','Руки'],['legs','Ноги']];
+413:const ARMOR_STATS = { head:'AR_HEAD', torso:'AR_TORSO', arms:'AR_ARMS', legs:'AR_LEGS' };
+414:const MOD_KINDS = ['weaponmod','armormod','suitmod','mod'];
+415:const ITEM_KINDS = [['armor','Броня'],['implant','Имплант'],['cyberlimb','Кибер-конечность'],['gear','Обмундирование'],['suit','Костюм / экзоскелет'],['weaponmod','Мод оружия'],['armormod','Мод брони'],['suitmod','Мод костюма']];
+416:const KIND_RU = Object.fromEntries(ITEM_KINDS);
+417:function itemKindLabel(o){ return o ? (o.type==='weapon'?'Оружие':(KIND_RU[o.itemKind]||'Предмет')) : '—'; }
+418:function defaultHitRules(){ return { die:8, armorDice:'2D6', zones:[
+423:function normalizeHitRules(r){
+432:function parseFaces(src, die){
+442:function armorStatDefs(){
+447:const ZONE_TOKENS = {
+453:function guessZone(id){
+458:function orderKeys(keys, order){ const all=[...new Set(keys)]; const out=(Array.isArray(order)?order:[]).filter(k=>all.includes(k)); for(const k of all) if(!out.includes(k)) out.push(k); return out; }
+459:function defaultSheetLayout(){ return { sections:SHEET_SECTIONS.map(([id])=>({id,visible:true})), statOrder:null, weaponColumns:[...DEFAULT_WCOLS], statColumns:0, theme:'forge', showSources:false, showDelta:true, showPoints:true }; }
+460:function normalizeSheetLayout(l, statKeys){
+470:function effectiveSheetLayout(pack,ch){
+478:const MOD_FOR = ['weapon','armor','suit'];
+479:function normModFor(v){ v=String(v||'').trim(); return MOD_FOR.includes(v)?v:''; }
+480:function normTags(v){ return Array.isArray(v)?[...new Set(v.map(x=>String(x).trim()).filter(Boolean))]:[]; }
+481:function normalizeZone(z){
+487:function normalizeGrant(g){
+493:function normalizeSuit(o){
+502:function normalizeMode(md){
+517:function normalizeStrengthMod(v){
+523:function validatePack(pack) {
+550:function migrate(pack) {
+735:function normalizeChar(c) {
+748:function isDice(v){ return !!(v && typeof v === 'object' && v.dice === true && Array.isArray(v.terms)); }
+749:function diceFromTerms(terms){
+771:function parseDice(src){
+784:function parseValue(v){
+794:function valueInfo(v){
+804:function valueText(v){ return valueInfo(v).display; }
+805:function looksLikeDiceInput(raw){ return /[dD]\s*\d/.test(String(raw)) || /^[+-]?\s*\d*\s*[dD]/.test(String(raw)); }
+806:function validateValueInput(raw, allowText=true){
+814:function diceMath(a,b,op){
+831:function rollDice(v){
+845:function evalExpr(src, ctx) {
+896:const LAYER = { set: 1, add: 2, improve: 2, worsen: 2, mul: 3 };
+899:function applyMods(base, mods, def, ctx, warnings) {
+950:function numOf(v, ctx) { const r = evalExpr(v, ctx); if (isDice(r)) return r; if (typeof r !== 'number' || !isFinite(r)) throw new Error('не число и не кубики'); return r; }
+953:function computeCharacter(pack, ch) {
+1197:function isMeleeMode(mode, obj){
+1204:function subX(text, p) { return String(text || '').replace(/\bX\b/g, p != null ? p : 'X'); }
+1205:function substMods(mods, p) { return mods.map(m => ({ ...m, value: typeof m.value === 'string' ? m.value.replace(/\bX\b/g, p != null ? p : 'X') : m.value })); }
+1207:function zoneHit(path, z) { return !!path && !!z && (path === z || path.startsWith(z + '#') || path.startsWith(z + '.')); }
+1208:function pathLabel(pack, path) {
+1213:function instSlot(z) { return { id: z.id, label: z.label, accepts: z.accepts || [], capacity: 1, excludeGroup: z.excludeGroup || '', hitZone: z.hitZone || guessZone(z.id), tags: normTags(z.tags), modFor: normModFor(z.modFor), item: null, children: [], _def: z.id }; }
+1214:function instDoll(dollId, tpl) {
+1229:function itemKind(o) { return o.type === 'weapon' ? 'weapon' : (o.itemKind || 'gear'); }
+1237:function isArmSlot(n) { return /^arm#\d+$/i.test(n.id) || (n.tags || []).includes('hand'); }
+1238:function isAuxSlot(n) { return (n.tags || []).some(t => ['servo','auxiliary','servo-arm'].includes(String(t).toLowerCase())); }
+1239:function isServoArm(o) {
+1245:function ensureServoSlots(o) {
+1254:function isPrimaryHandSlot(ch,node,path='') {
+1259:function isAuxLimb(o) {
+1264:function kwDefAliases(name){ return ({'Серво-упряжь':['Servo Harness','Серво-рука'],'Servo Harness':['Серво-упряжь','Серво-рука']})[name]||[]; }
+1265:function ancestorAux(pack, d, path) {
+1273:function ancestorServo(pack,d,path){
+1281:function gripInfo(pack,ch,d,path,node){
+1294:function isGripHand(pack,ch,d,path,node){return gripInfo(pack,ch,d,path,node)?.kind==='primary';}
+1295:function hasServoImplant(pack,ch){
+1299:function findFreeGrip(pack,ch,d,node,path,obj){
+1316:function isCyberLimb(o) {
+1321:function charDolls(ch) { return Array.isArray(ch?.dolls) ? ch.dolls : [ch]; }
+1322:function ancestorCyber(pack, ch, d, path) {
+1332:function cyberArms(pack, ch) {
+1341:function twoHandedIn(pack, ch) {
+1349:function findSuit(pack, ch) {
+1357:function kindAccepted(node, obj) {
+1365:function modHost(pack, d, path, kind) {
+1380:function suitConflict(pack, ch, suitObj, ignorePath) {
+1393:function canEquip(pack, ch, dollIdx, slotPath, obj) {
+1442:function findFreeHand(pack,ch,d,node,parent,obj){
+1448:function findSlotPath(d,target, nodes, prefix){
+1453:function findSlot(d, path) {
+1458:function equip(pack, ch, dollIdx, slotPath, obj) {
+1474:function unequip(ch, dollIdx, slotPath) {
+1494:function countItems(node){let n=node?.item&&!node.item.ghost?1:0;for(const c of node?.children||[])n+=countItems(c);return n;}
+1495:function validateLoadout(pack,ch){
+1521:function moveItem(pack, ch, fromDoll, fromPath, toDoll, toPath) {
+1543:function suitDollTemplate(pack, suitObj) {
+1553:function enterSuit(pack, ch, suitObj) {
+1568:function exitSuit(pack, ch) {
+1584:function suitOptions(pack, ch) {
+1593:function dollStats(pack, ch, di) {
+1606:function dollUsage(pack, tplId) {
+1610:function overallArmorChance(calc) {
+1615:function rollHitSeries(pack, calc, n) {
+1625:function syncDollTemplate(pack,tpl){
+1637:function diceDist(v) {
+1652:function armorChance(threshold, dice) {
+1658:function zoneOfFace(pack, face) {
+1662:function rollHit(pack, calc) {
+1674:function rosterInfo(pack) {
+1694:function presetPack() {
+2055:const LS_KEY = 'recruit-forge-v5';
+2056:const UI_KEY = 'recruit-forge-ui-v5';
+2057:const EMBED_KEY = 'recruit-forge-embedded-v9';
+2058:const BACKUP_KEY = 'recruit-forge-backup-v9';
+2059:const APP_VERSION = '9.1.1';
+2060:let storageOK=true, loadedEmbedded=false, dirtyWithoutStorage=false, APP_SOURCE='';
+2061:let pack, undoStack = [], redoStack = [], page = 'base', curCharId = null, curDoll = 0, selPalItem = null, selTrait = null, palQ = '', palTab = 'items';
+2062:let selMove = null, zoneFilter = '', palTarget = '', palTraitCat = '';
+2064:let pickerPrefs={...pickerDefaults}, palFilters={...pickerDefaults};
+2065:let sheetView={group:'category',density:'comfortable',cats:true,autoOpen:true};
+2066:let sheetTab = 'sheet', sheetQ = '', sheetGroup = '';
+2067:let sheetFilters = { source:'', keyword:'', status:'', sort:'category' }, sheetExpand = false;
+2068:let groupOpen = {};
+2069:let printing = false;
+2071:let filters = { q: '', type: '', kw: '', stat: '', statOp: '>=', statVal: '' };
+2076:function groupAttrs(scope,name,forceOpen=false){
+2085:function setGroupButtons(root,open){
+2090:function storageGet(key){try{return localStorage.getItem(key);}catch(e){storageOK=false;return null;}}
+2091:function storageSet(key,value){try{localStorage.setItem(key,value);return true;}catch(e){storageOK=false;updateStorageStatus();return false;}}
+2092:function readEmbeddedState(){
+2098:function readBackup(){try{const b=JSON.parse(storageGet(BACKUP_KEY)||'null');return b&&b.pack&&typeof b.pack==='object'?b:null;}catch(e){return null;}}
+2099:function backupCurrent(reason){const ok=storageSet(BACKUP_KEY,JSON.stringify({savedAt:new Date().toISOString(),reason,pack:Core.clone(pack)}));if(!ok)toast('Резервная копия в браузере не создана: хранилище недоступно. Сначала экспортируйте JSON.',true);return ok;}
+2100:function updateStorageStatus(){
+2105:function load() {
+2130:function uiState(){return { page, curCharId, baseView, sheetTab, sheetQ, sheetGroup, sheetFilters, sheetExpand, pickerPrefs, palFilters, palTraitCat, sheetView, groupOpen };}
+2131:function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(uiState())); } catch (e) { storageOK=false; updateStorageStatus(); } }
+2132:function save() { dirtyWithoutStorage=!storageOK; if(storageSet(LS_KEY,JSON.stringify(pack))){$('#ft-status').textContent='Сохранено в браузере '+new Date().toLocaleTimeString();}else{toast('Автосохранение недоступно. Используйте «Экспорт → HTML приложения», чтобы сохранить правки в файл.',true);} }
+2133:function commit(label, fn) {
+2140:function undo() { const u = undoStack.pop(); if (!u) return toast('Нечего отменять'); redoStack.push({ label: u.label, snap: JSON.stringify(pack) }); pack = Core.migrate(JSON.parse(u.snap)); save(); render(); toast('Отменено: ' + u.label); }
+2141:function redo() { const r = redoStack.pop(); if (!r) return toast('Нечего повторять'); undoStack.push({ label: r.label, snap: JSON.stringify(pack) }); pack = Core.migrate(JSON.parse(r.snap)); save(); render(); toast('Повтор: ' + r.label); }
+2142:function toast(msg, bad) { const box = $('#toasts'); while (box.children.length >= 4) box.firstChild.remove(); const t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg; box.appendChild(t); setTimeout(() => t.remove(), 3500); }
+2147:function linkText(text) {
+2162:function kwDef(name) { const n = name.toLowerCase(); return pack.keywords.find(k => k.name.toLowerCase() === n || (k.aliases || []).some(a => a.toLowerCase() === n)); }
+2163:function kwChip(k) { return `<button class="chip" data-kw="${esc(k.name)}" data-param="${esc(k.param ?? '')}">${esc(k.name)}${k.param != null && k.param !== '' ? ' (' + esc(k.param) + ')' : ''}</button>`; }
+2166:const WM = {
+2260:function hidePop() { /* совместимость: окна не закрываются кликом мимо — только ✕ или Esc */ }
+2264:function openKw(name, param, x, y) {
+2274:function renderKwWin(d, name, param, key, x, y) {
+2288:function openTrace(title, trace, x, y, extra='') {
+2296:function diceRollHtml(value, res){
+2299:function openDiceRoll(value){ const res=Core.rollDice(value); WM.open('dice:'+value, 'Бросок '+value, diceRollHtml(value,res), {width:360}); }
+2300:function staticEffectsHtml(o) {
+2313:function previewContextHtml(o, ch, di, path, replace) {
+2348:function openObjCard(id, x, y, ctx) {
+2357:function modLabel(m) {
+2365:const ABILITY_GROUPS={core:'Основные правила',unit:'Правила модели',aura:'Ауры',army:'Правила армии',weapon:'Правила оружия',defence:'Защита',other:'Прочие'};
+2370:function kwCategory(k){
+2378:function catalogControls(p,{compat=false,grip=false,view=true}={}){
+2396:function filterCatalog(list,p){
+2411:function catalogGroups(list,p){
+2416:function bindCatalogControls(root,p,draw,defaults){
+2421:  root.querySelectorAll('[data-cat-expand]').forEach(b=>b.onclick=()=>setGroupButtons(root,b.dataset.catExpand==='all'));
+2422:  const reset=root.querySelector('[data-cat-reset]');if(reset)reset.onclick=()=>{Object.assign(p,defaults);saveUI();root.querySelectorAll('[data-cat-pref]').forEach(el=>{const v=p[el.dataset.catPref];if(el.type==='checkbox')el.checked=!!v;else el.value=v??'';});draw();};
+2424:function gripBadge(o){
+2430:function openTraitPicker(ch,di,initial='kw'){
+2443:    q('#tp-add').onclick=()=>{const tr=kind==='kw'?{kind:'kw',name:x.name,...(x._param?{param:x._param}:{})}:{kind:'ability',id:x.id};addTrait(ch,di,tr);WM.close(w.key);};
+2450:    root.querySelectorAll('[data-trait-pick]').forEach(el=>{el.onclick=()=>{selected=el.dataset.traitPick;draw();};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}};});preview();
+2455:function openSlotPicker(ch, di, path) {
+2469:    q('#pick-equip').onclick=()=>doPick(selected);
+2479:    root.querySelectorAll('[data-pick]').forEach(el=>{el.onclick=()=>{selected=el.dataset.pick;draw();};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}};});preview();
+2486:let editorSeq = 0;
+2487:function modal(html, onOpen) {
+2504:function closeModal(force=false) { // закрыть самый верхний редактор; force=true после успешного сохранения/действия
+2511:const PAGES = [['base', 'База'], ['keywords', 'Кейворды'], ['char', 'Персонаж'], ['dolls', 'Куклы'], ['roster', 'Ростер'], ['settings', 'Пак']];
+2512:function render() {
+2530:function baseFiltered() {
+2546:let baseView = 'cards';
+2547:function renderBase(m) {
+2585:function objCard(o) {
+2602:function objTable(list) {
+2609:const TYPE_RU = { profile: 'Профиль', weapon: 'Оружие', ability: 'Абилка', item: 'Предмет' };
+2611:function modTargets() { return [...Object.keys(pack.statDefs).map(k => 'stat:' + k), 'stat:AR_ZONE', 'weapon:skill', 'stat:A', 'stat:AP', 'stat:D', 'stat:S', 'stat:range'].filter((v, i, a) => a.indexOf(v) === i); }
+2612:const MOD_SCOPES = ['profile', 'weapon:self', 'weapon:melee', 'weapon:limb', 'weapon:limb:melee', 'zone:suit', 'zone:head', 'zone:torso', 'zone:arm', 'zone:arms', 'zone:leg', 'zone:legs', 'zone:pouch', 'zone:implant', 'zone:gear', 'zone:weapon'];
+2613:function modRowHtml(m, i, targets) {
+2628:function readModRowEl(r) {
+2632:function objForm(existing, presetType, asVariant) {
+2712:    const bindGrants=()=>{$$('.g-del').forEach(b=>b.onclick=e=>{if(!readGrants())return;o.grantsSlots.splice(+e.target.closest('[data-gi]').dataset.gi,1);$('#grant-list').innerHTML=o.grantsSlots.map(grantRow).join('');bindGrants();});const add=$('#g-add');if(add)add.onclick=()=>{if(!readGrants())return;o.grantsSlots.push({kind:'mod',label:'Модификация',accepts:['weaponmod'],capacity:1,hitZone:'',modFor:'weapon',tags:[],excludeGroup:''});$('#grant-list').innerHTML=o.grantsSlots.map(grantRow).join('');bindGrants();fitEditor();$('#grant-list').lastElementChild?.scrollIntoView({block:'nearest',inline:'nearest'});};};
+2750:          $$('.md-del').forEach(b=>b.onclick=e=>{if(!readModes()||!readGrants())return;o.modes.splice(+e.target.closest('[data-mode]').dataset.mode,1);typeFields();});
+2757:        $('#mode-add').onclick=()=>{if(!readModes()||!readGrants())return;o.modes.push({name:'Режим '+(o.modes.length+1),A:1,S:4,AP:0,D:1,range:24,type:'',skillMod:0,combat:'auto',strengthSource:'fixed',keywords:[]});typeFields();$('#modes').lastElementChild?.scrollIntoView({block:'nearest',inline:'nearest'});};
+2778:    const bindKw=()=>{$('#kw-add').onclick=()=>{const n=$('#kw-add-name').value.trim();if(!n)return;o.keywords=o.keywords||[];o.keywords.push({name:n,param:$('#kw-add-param').value||undefined});reKw();};$$('[data-kwrm]').forEach(x=>x.onclick=()=>{o.keywords.splice(+x.dataset.kwrm,1);reKw();});};
+2779:    const bindMods=()=>$$('.m-del').forEach(b=>b.onclick=e=>{readMods();o.mods.splice(+e.target.closest('[data-mi]').dataset.mi,1);$('#mod-list').innerHTML=o.mods.map(modRow).join('');bindMods();fitEditor();});
+2782:    $('#mod-add').onclick=()=>{readMods();const t=$('#o-type').value;o.mods.push({target:t==='weapon'?'weapon:skill':'stat:S',op:'add',value:t==='weapon'?-1:1,scope:t==='weapon'?'weapon:self':'profile',cond:'',stack:'stack',priority:0});$('#mod-list').innerHTML=o.mods.map(modRow).join('');bindMods();fitEditor();$('#mod-list').lastElementChild?.scrollIntoView({block:'nearest',inline:'nearest'});};
+2783:    $('#o-cancel').onclick=closeModal;
+2784:    $('#o-save').onclick=()=>{
+2799:function renderKeywords(m) {
+2818:function kwForm(kw) {
+2859:function paletteHtml(ch){
+2882:function bindPaletteEvents(ch){
+2884:  const install=$('#pal-install');if(install)install.onclick=()=>{if(!selPalItem||!palTarget)return;const n=Core.findSlot(ch.dolls[curDoll],palTarget).node;if(n?.item&&!n.item.ghost){openSlotPicker(ch,curDoll,palTarget);return;}const id=selPalItem;selPalItem=null;tryEquip(ch,curDoll,palTarget,id);};
+2886:  const catalog=$('#pal-trait-catalog');if(catalog)catalog.onclick=()=>openTraitPicker(ch,curDoll,palTab==='kw'?'kw':'ability');
+2891:function renderChar(m) {
+2928:  $('#ch-new').onclick=newChar;
+2929:  $('#ch-dup').onclick=()=>dupChar(ch);
+2930:  $('#ch-print').onclick=()=>printSheet();
+2931:  $('#ch-suit').onclick=()=>suitForm(ch);
+2932:  $('#ch-del').onclick=()=>{if(!confirm('Удалить персонажа «'+ch.name+'»?'))return;commit('Удаление персонажа',()=>{pack.characters=pack.characters.filter(c=>c.id!==ch.id);pack.roster.charIds=pack.roster.charIds.filter(id=>id!==ch.id);curCharId=null;});};
+2933:  $('#ch-exp-json').onclick=()=>download(safeName(ch.name)+'.json',JSON.stringify(characterExport(ch),null,2));
+2934:  $('#ch-exp-png').onclick=()=>exportPNG(ch,calc);
+2936:  $('#doll-remove').onclick=()=>{const d=ch.dolls[curDoll];if(!d)return;const n=d.slots.reduce((a,s)=>a+Core.countItems(s),0);if(!confirm('Удалить куклу с персонажа'+(n?' вместе с '+n+' предметами':'')+'?'))return;commit('Кукла удалена с персонажа',()=>{ch.dolls.splice(curDoll,1);curDoll=Math.max(0,Math.min(curDoll,ch.dolls.length-1));selMove=null;});};
+2937:  $('#doll-clear').onclick=()=>{const d=ch.dolls[curDoll];if(!d)return;const n=d.slots.reduce((a,s)=>a+Core.countItems(s),0);if(!n)return toast('Кукла уже пуста');if(!confirm('Снять '+n+' предметов с куклы?'))return;commit('Кукла очищена',()=>{for(const s of d.slots)if(s.item&&!s.item.ghost)Core.unequip(ch,curDoll,s.id);});};
+2938:  const gs=$('#goto-suit');if(gs)gs.onclick=()=>{curDoll=suit.dollIdx;render();};
+2939:  const es=$('#exit-suit');if(es)es.onclick=()=>doExitSuit(ch);
+2940:  const mc=$('#move-cancel');if(mc)mc.onclick=()=>{selMove=null;render();};
+2941:  const sheetLayout=$('#sheet-layout'); if(sheetLayout) sheetLayout.onclick=()=>layoutForm(ch);
+2945:function zoneFill(v){
+2951:function zoneMapHtml(calc){
+2973:function bindZoneMap(){
+2977:    el.onclick=act;
+2982:function suitForm(ch){
+3003:    root.querySelectorAll('[data-suiton]').forEach(b=>b.onclick=()=>doEnterSuit(ch,byId(b.dataset.suiton)));
+3004:    const off=root.querySelector('#suit-off');if(off)off.onclick=()=>{doExitSuit(ch);closeModal(true);};
+3005:    root.querySelector('#suit-close').onclick=closeModal;
+3006:    root.querySelector('#suit-new').onclick=()=>{closeModal(true);objForm(null,'suit');};
+3009:function doEnterSuit(ch,obj){
+3017:function doExitSuit(ch){
+3024:function addDollToChar(ch,t){
+3029:function renderTraitPlate(ch,di){
+3042:function bindTraitEvents(ch){
+3043:  document.querySelectorAll('[data-paltab]').forEach(b=>b.onclick=()=>{palTab=b.dataset.paltab;selPalItem=null;selTrait=null;render();});
+3048:    el.onclick=()=>{selTrait=selTrait&&JSON.stringify(selTrait)===JSON.stringify(tr)?null:tr;selPalItem=null;selMove=null;render();};
+3060:  plate.onclick=e=>{if(e.target.closest('button,select,input'))return;if(selTrait)addTrait(ch,curDoll,selTrait);};
+3064:  document.querySelectorAll('[data-traitrm]').forEach(b=>b.onclick=e=>{e.stopPropagation();commit('Свойство убрано',()=>ch.dolls[curDoll].traits.splice(+b.dataset.traitrm,1));});
+3065:  document.querySelectorAll('[data-traitedit]').forEach(b=>b.onclick=e=>{e.stopPropagation();const tr=ch.dolls[curDoll].traits[+b.dataset.traitedit];if(!tr||tr.kind!=='kw')return toast('У спецправила нет параметра',true);const p=prompt('Параметр кейворда «'+tr.name+'» (X):',tr.param??'');if(p===null)return;commit('Параметр свойства',()=>{if(p.trim())tr.param=p.trim();else delete tr.param;});});
+3069:  $('#trait-catalog').onclick=()=>openTraitPicker(ch,curDoll,kind.value);
+3070:  $('#trait-add').onclick=()=>{const tr=kind.value==='kw'?{kind:'kw',name:id.value,...($('#trait-param').value.trim()?{param:$('#trait-param').value.trim()}: {})}:{kind:'ability',id:id.value};addTrait(ch,curDoll,tr);};
+3072:function moveTrait(ch,fromDi,index,toDi){
+3081:function addTrait(ch,di,tr){
+3089:function newChar() {
+3097:function dupChar(src) {
+3108:function moveProbe(ch){
+3114:function renderSlots(ch, di, calc) {
+3144:function bindCharEvents(ch, calc) {
+3201:function highlightSlots(ch) {
+3210:function tryEquip(ch, di, path, objId) {
+3217:function tryMove(ch, from, to) {
+3228:function statSuffix(k, info, def){
+3233:function gripPairText(w){
+3244:function weaponTableHtml(calc, L){
+3268:function armorTableHtml(calc){
+3276:function hitResultHtml(calc){
+3281:function explorerEntries(ch, calc) {
+3310:function explorerHtml(ch, calc) {
+3356:function entryCardHtml(e,ch) {
+3378:function sheetTabsHtml(calc) {
+3382:function resetSheetFilters(){sheetQ='';sheetGroup='';sheetFilters={source:'',keyword:'',status:'',sort:'category'};sheetExpand=false;}
+3383:function renderSheet(ch, calc) {
+3419:function refreshSheet(ch) { const el = $('#sheet'); if (!el) return; el.innerHTML = renderSheet(ch, Core.computeCharacter(pack, ch)); bindSheetControls(ch); scheduleFit(); }
+3420:function bindSheetControls(ch) {
+3426:  document.querySelectorAll('[data-sheet-cat]').forEach(el=>el.onclick=e=>{sheetGroup=e.currentTarget.dataset.sheetCat;refreshSheet(ch);});
+3427:  const ex=document.querySelector('[data-sheet-expand]');if(ex)ex.onclick=()=>{sheetExpand=!sheetExpand;setGroupButtons(document.querySelector('#sheet'),sheetExpand);ex.textContent=sheetExpand?'Свернуть все':'Развернуть все';};
+3428:  const rs=document.querySelector('[data-sheet-reset]');if(rs)rs.onclick=()=>{resetSheetFilters();refreshSheet(ch);};
+3429:  const layout=$('#sheet-layout');if(layout)layout.onclick=()=>layoutForm(ch);
+3432:let sheetRO=null;
+3433:function fitSheet(root){
+3444:function scheduleFit(){
+3451:function wrapTables(root){
+3455:function orderListHtml(kind, items, selected){
+3460:function bindOrderLists(root){
+3462:  root.querySelectorAll('.ord-move').forEach(b=>b.onclick=()=>{ const row=b.closest('.order-row'), list=row.parentElement, dir=+b.dataset.dir; if(dir<0 && row.previousElementSibling) list.insertBefore(row,row.previousElementSibling); else if(dir>0 && row.nextElementSibling) list.insertBefore(row.nextElementSibling,row); });
+3464:function readOrderList(root,kind){ return [...root.querySelectorAll(`.order-list[data-kind="${kind}"] .order-row`)].filter(r=>r.querySelector('.ord-on').checked).map(r=>r.dataset.id); }
+3465:function layoutForm(ch, initialTarget){
+3487:      host.querySelector('#lay-cancel').onclick=closeModal;
+3488:      host.querySelector('#lay-reset').onclick=()=>{ commit('Сброс вида карточки',()=>{ if(target==='char') ch.sheetLayout=null; else if(target==='profile'&&prof) delete prof.sheetLayout; else pack.sheetLayout=Core.defaultSheetLayout(); }); closeModal(true); };
+3489:      host.querySelector('#lay-save').onclick=()=>{
+3505:function renderDolls(m) {
+3510:  $('#doll-new').onclick=()=>dollForm();$('#doll-new-suit').onclick=()=>dollForm(null,'suit');
+3512:function dollForm(d,forceKind) {
+3534:    const rebind=()=>{$('#z-list').innerHTML=t.zones.map(zoneRow).join('');$$('.z-del').forEach(b=>b.onclick=e=>{read();t.zones.splice(+e.target.closest('[data-zi]').dataset.zi,1);rebind();});};
+3536:    $('#z-add').onclick=()=>{read();const suit=$('#d-kind').value==='suit';t.zones.push({id:(suit?'suit':'slot')+'#'+(t.zones.length+1),label:suit?'Костюм':'Слот',accepts:[suit?'suit':'gear'],capacity:1,hitZone:'',modFor:'',tags:[],excludeGroup:suit?'suit':''});rebind();};
+3538:    $('#d-cancel').onclick=closeModal;
+3539:    $('#d-save').onclick=()=>{
+3555:function renderRoster(m) {
+3582:function renderSettings(m) {
+3605:  $('#s-restore-backup').onclick=()=>{const b=readBackup();if(!b)return toast('Резервная копия не найдена',true);if(!confirm('Восстановить копию от '+new Date(b.savedAt).toLocaleString()+'? Текущий пак останется в истории отмены.'))return;try{const next=Core.migrate(Core.clone(b.pack));commit('Восстановлена резервная копия',()=>{pack=next;curCharId=null;});toast('Резервная копия восстановлена');}catch(e){toast('Копия повреждена: '+e.message,true);}};
+3611:  $('#s-exp-html').onclick=()=>{try{exportPortableHTML();}catch(e){toast('Ошибка экспорта: '+e.message,true);}};
+3617:function hitRulesForm(){
+3624:    $('#hr-cancel').onclick=closeModal;
+3625:    $('#hr-reset').onclick=()=>{commit('Стандартные зоны D8/2D6',()=>pack.rules.hitLoc=Core.defaultHitRules());closeModal(true);};
+3626:    $('#hr-save').onclick=()=>{
+3639:function statForm(key) {
+3671:function download(name,text,type='application/json'){
+3674:function portableSnapshot(){return {format:'recruit-forge-portable',version:1,appVersion:APP_VERSION,revision:Core.uid(),exportedAt:new Date().toISOString(),pack:Core.clone(pack),ui:uiState()};}
+3675:function exportPortableHTML(){
+3686:function openTransferDialog(){
+3692:      root.querySelector('#tr-html').onclick=()=>{try{exportPortableHTML();}catch(e){toast('Ошибка экспорта: '+e.message,true);}};
+3693:      root.querySelector('#tr-json').onclick=()=>{download(safeName(pack.name||'40k-mod')+'-pack.json',JSON.stringify(pack,null,2));toast('JSON-копия данных создана');};
+3694:      root.querySelector('#tr-cancel').onclick=closeModal;
+3697:function referencedObjects(ch) {
+3704:function characterExport(ch){
+3715:function mergeImportDeps(data){
+3729:function mergeImportedObjects(objects){
+3735:function remapImportedCharacter(ch,objMap,dollMap){
+3741:function validateImportBundle(data,chars){
+3745:function importJSON(data) {
+3781:function printSheet() {
+3799:function openHelp() {
+3826:function exportPNG(ch, calc) {
+3961:function openSearch() {
+4002:function runTests() {
